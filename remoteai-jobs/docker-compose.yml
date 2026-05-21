@@ -1,0 +1,90 @@
+version: "3.9"
+
+services:
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL}
+      - NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+    depends_on:
+      - api
+    restart: unless-stopped
+    networks:
+      - remoteai
+
+  api:
+    build:
+      context: .
+      target: api
+    ports:
+      - "4000:4000"
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - remoteai
+
+  worker:
+    build:
+      context: .
+      target: worker-base
+    command: celery -A services.celery_app worker --loglevel=info --concurrency=4
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - remoteai
+
+  beat:
+    build:
+      context: .
+      target: worker-base
+    command: celery -A services.celery_app beat --loglevel=info
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - remoteai
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - remoteai
+    command: redis-server --appendonly yes
+
+  flower:
+    build:
+      context: .
+      target: worker-base
+    command: celery -A services.celery_app flower --port=5555
+    ports:
+      - "5555:5555"
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    networks:
+      - remoteai
+
+volumes:
+  redis_data:
+
+networks:
+  remoteai:
+    driver: bridge

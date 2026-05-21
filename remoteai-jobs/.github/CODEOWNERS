@@ -1,0 +1,31 @@
+# Global ownership — all changes require review from a core maintainer
+* @remoteaijobs/core-team
+
+# Infrastructure — requires DevOps approval
+/infra/ @remoteaijobs/devops
+/docker-compose.yml @remoteaijobs/devops
+/Dockerfile @remoteaijobs/devops
+
+# CI/CD pipelines
+/.github/workflows/ @remoteaijobs/devops @remoteaijobs/core-team
+
+# Web frontend
+/apps/web/ @remoteaijobs/frontend
+
+# API backend
+/apps/api/ @remoteaijobs/backend
+
+# AI services & workers
+/services/ @remoteaijobs/ai-team @remoteaijobs/backend
+
+# Security-sensitive files
+/apps/api/src/middleware/auth.ts @remoteaijobs/security
+/apps/api/src/routes/billing.ts @remoteaijobs/security @remoteaijobs/backend
+
+# Documentation
+/docs/ @remoteaijobs/docs
+/README.md @remoteaijobs/core-team
+/SECURITY.md @remoteaijobs/security
+
+# Tests
+/tests/ @remoteaijobs/qa
